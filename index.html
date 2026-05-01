@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>URITHI — Archéo Robot</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#D89A6A">
+</head>
+
+<body>
+  <div class="app" role="application" aria-label="URITHI — Application mobile archéologie">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand__logo" aria-hidden="true">
+          <!-- petite "image" SVG intégrée -->
+          <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#D89A6A"/>
+                <stop offset="1" stop-color="#7A4B33"/>
+              </linearGradient>
+            </defs>
+            <path d="M10 44c8-18 18-26 22-28 3-2 7-2 10 0 4 2 7 6 7 11 0 6-4 11-10 13-7 2-16 6-29 4z" fill="url(#g)" opacity=".95"/>
+            <path d="M13 46c10 5 29 5 40-2" fill="none" stroke="#F4E3D2" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+            <circle cx="44" cy="26" r="3.5" fill="#F4E3D2"/>
+          </svg>
+        </div>
+        <div class="brand__text">
+          <div class="brand__title">URITHI</div>
+          <div class="brand__subtitle">Exploration archéologique • Robot & analyses</div>
+        </div>
+      </div>
+
+      <button class="iconbtn" id="btnHelp" aria-label="Aide">
+        ?
+      </button>
+    </header>
+
+    <!-- Screens -->
+    <main class="screens" id="screens">
+      <!-- DASHBOARD -->
+      <section class="screen active" data-screen="dashboard" aria-labelledby="t-dashboard">
+        <div class="screen__head">
+          <h1 id="t-dashboard">Accueil</h1>
+          <div class="statuspill" id="connPill" aria-live="polite">
+            <span class="dot dot--ok"></span>
+            <span id="connText">Connecté</span>
+          </div>
+        </div>
+
+        <div class="hero">
+          <!-- “image” hero SVG intégrée (archéologie) -->
+          <div class="hero__art" aria-hidden="true">
+            <svg viewBox="0 0 360 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#2A1D18" />
+                  <stop offset="1" stop-color="#130F0E" />
+                </linearGradient>
+                <linearGradient id="clay" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#D89A6A"/>
+                  <stop offset="1" stop-color="#7A4B33"/>
+                </linearGradient>
+              </defs>
+
+              <rect width="360" height="160" fill="url(#sand)"/>
+              <path d="M0 120 C 80 90, 160 160, 240 120 S 360 140, 360 160 L 0 160 Z" fill="#1A1412"/>
+              <path d="M0 110 C 90 80, 180 150, 270 112 S 360 132, 360 160 L 0 160 Z" fill="#231A17" opacity=".9"/>
+              <!-- Robot -->
+              <g transform="translate(240 52)">
+                <rect x="0" y="18" rx="10" ry="10" width="78" height="58" fill="#1E1A19" stroke="#F4E3D2" opacity=".75"/>
+                <rect x="14" y="6" rx="12" ry="12" width="50" height="32" fill="#141110" stroke="#F4E3D2" opacity=".8"/>
+                <circle cx="30" cy="22" r="6" fill="#7BE495"/>
+                <circle cx="48" cy="22" r="6" fill="#FFCC66"/>
+                <rect x="18" y="48" width="42" height="10" rx="5" fill="url(#clay)" opacity=".9"/>
+                <circle cx="20" cy="80" r="10" fill="#2B2320"/>
+                <circle cx="60" cy="80" r="10" fill="#2B2320"/>
+              </g>
+              <!-- Artefact -->
+              <g transform="translate(56 58)">
+                <path d="M40 70c25-6 40-22 40-40 0-18-14-28-28-28-14 0-20 8-26 18-6 10-16 22-28 26 8 12 24 28 42 24z"
+                      fill="url(#clay)" opacity=".95"/>
+                <circle cx="60" cy="36" r="4" fill="#F4E3D2"/>
+                <path d="M18 70c20 10 50 8 72-4" stroke="#F4E3D2" stroke-width="3" stroke-linecap="round" opacity=".65"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="hero__text">
+            <div class="kpi">
+              <div class="kpi__label">Objets détectés aujourd’hui</div>
+              <div class="kpi__value" id="kpiToday">0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi__label">Dernier signal</div>
+              <div class="kpi__value kpi__value--small" id="kpiLast">Aucun</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <article class="card">
+            <div class="card__title">Actions rapides</div>
+            <div class="btnrow">
+              <button class="btn btn--primary" id="btnStartScan">▶ Démarrer scan</button>
+              <button class="btn" data-nav="map">📍 Carte</button>
+            </div>
+            <div class="scanbox" aria-live="polite">
+              <div class="scanbox__row">
+                <div class="scanbox__label" id="scanState">Scan : arrêté</div>
+                <div class="scanbox__pct" id="scanPct">0%</div>
+              </div>
+              <div class="progress">
+                <div class="progress__bar" id="scanBar" style="width:0%"></div>
+              </div>
+              <div class="muted" id="scanHint">Appuie sur “Démarrer scan” pour simuler un balayage du terrain.</div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__title">Parcours rapide</div>
+            <div class="flow">
+              <button class="chipbtn" data-nav="map">Carte</button>
+              <button class="chipbtn" data-nav="control">Contrôle</button>
+              <button class="chipbtn" data-nav="analysis">Analyse</button>
+              <button class="chipbtn" data-nav="history">Historique</button>
+            </div>
+            <div class="muted">Tout reste fluide et mis à jour automatiquement.</div>
+          </article>
+          <article class="card">
+            <div class="card__title">🌍 Exploration intelligente</div>
+            <div class="muted" id="zoneBest">Zone : —</div>
+            <div class="muted" id="zoneWorst">Zone : —</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- MAP -->
+      <section class="screen" data-screen="map" aria-labelledby="t-map">
+        <div class="screen__head">
+          <h1 id="t-map">Carte</h1>
+          <button class="ghost" data-nav="control">Aller contrôle →</button>
+        </div>
+
+        <article class="card">
+          <div class="card__title">Site archéologique (simulation SVG)</div>
+
+          <div class="mapwrap" role="img" aria-label="Carte du site avec marqueurs cliquables">
+            <svg viewBox="0 0 320 260" class="mapsvg" id="mapSvg" aria-hidden="true">
+              <defs>
+                <linearGradient id="m" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#1A1412"/>
+                  <stop offset="1" stop-color="#0F0C0B"/>
+                </linearGradient>
+              </defs>
+
+              <rect x="0" y="0" width="320" height="260" rx="18" fill="url(#m)"/>
+              <g opacity=".35">
+                <path d="M0 160 C 70 120, 140 210, 220 160 S 320 190, 320 260 L 0 260 Z" fill="#241A17"/>
+                <path d="M0 140 C 80 110, 150 200, 230 145 S 320 160, 320 260 L 0 260 Z" fill="#2C201C"/>
+              </g>
+
+              <!-- Grille légère -->
+              <g opacity=".12">
+                <path d="M20 0V260M60 0V260M100 0V260M140 0V260M180 0V260M220 0V260M260 0V260M300 0V260" stroke="#F4E3D2"/>
+                <path d="M0 20H320M0 60H320M0 100H320M0 140H320M0 180H320M0 220H320" stroke="#F4E3D2"/>
+              </g>
+
+              <!-- Zones analysées -->
+              <circle cx="100" cy="170" r="18" fill="#32D583" opacity=".28"/>
+              <circle cx="210" cy="190" r="22" fill="#32D583" opacity=".22"/>
+
+              <!-- Robot -->
+              <g id="robotPin" transform="translate(160 130)">
+                <circle r="10" fill="#FFCC66"/>
+                <circle r="16" fill="#FFCC66" opacity=".18"/>
+              </g>
+
+              <!-- Markers injectés par JS -->
+              <g id="markers"></g>
+            </svg>
+          </div>
+
+          <div class="legend">
+            <span class="pill pill--red">🔴 objet détecté</span>
+            <span class="pill pill--green">🟢 zone analysée</span>
+            <span class="pill pill--amber">🟡 robot</span>
+          </div>
+
+          <div class="muted">Astuce : touche un point rouge pour ouvrir l’analyse de l’objet.</div>
+        </article>
+      </section>
+
+      <!-- CONTROL -->
+      <section class="screen" data-screen="control" aria-labelledby="t-control">
+        <div class="screen__head">
+          <h1 id="t-control">Contrôle</h1>
+          <button class="ghost" data-nav="analysis">Aller analyse →</button>
+        </div>
+
+        <article class="card">
+          <div class="card__title">Commandes</div>
+
+          <div class="btnrow">
+            <button class="btn btn--primary" id="btnControlStart">Démarrer scan</button>
+            <button class="btn btn--danger" id="btnControlStop">Arrêter</button>
+          </div>
+
+          <div class="live">
+            <div class="live__row">
+              <span class="live__label">État</span>
+              <span class="live__value" id="liveState">Arrêté</span>
+            </div>
+            <div class="live__row">
+              <span class="live__label">Message</span>
+              <span class="live__value" id="liveMsg">—</span>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="grid2">
+            <div>
+              <label class="fieldlabel" for="depth">Profondeur</label>
+              <input type="range" min="0" max="5" value="2" step="0.5" id="depth" />
+              <div class="muted" id="depthTxt">2.0 m</div>
+            </div>
+
+            <div>
+              <label class="fieldlabel" for="zone">Zone</label>
+              <select id="zone">
+                <option>Zone A — Temple</option>
+                <option selected>Zone B — Tranchée</option>
+                <option>Zone C — Plateau</option>
+              </select>
+              <div class="muted">La zone influence la position des points.</div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ANALYSIS -->
+      <section class="screen" data-screen="analysis" aria-labelledby="t-analysis">
+        <div class="screen__head">
+          <h1 id="t-analysis">Analyse</h1>
+          <button class="ghost" data-nav="history">Voir historique →</button>
+        </div>
+
+        <article class="card">
+          <div class="card__title">Objet sélectionné</div>
+
+          <div class="analysisgrid">
+            <div class="metric">
+              <div class="metric__label">Type</div>
+              <div class="metric__value" id="aType">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric__label">Profondeur</div>
+              <div class="metric__value" id="aDepth">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric__label">Fragilité</div>
+              <div class="metric__value" id="aFrag">—</div>
+            </div>
+            <div class="divider"></div>
+            <div class="card__title">🧠 IA & Décision</div>
+
+            <div class="analysisgrid">
+            <div class="metric">
+              <div class="metric__label">Reconnaissance IA</div>
+              <div class="metric__value" id="aAiLabel">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric__label">Époque estimée</div>
+              <div class="metric__value" id="aEra">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric__label">Confiance</div>
+              <div class="metric__value" id="aConf">—</div>
+            </div>
+          </div>
+
+          <div class="suggest" id="aDecisionBox">
+            <div class="suggest__icon">⚖️</div>
+            <div>
+              <div class="suggest__title">Décision</div>
+              <div class="suggest__text" id="aDecision">—</div>
+              <div class="muted" id="aBreakRisk"></div>
+            </div>
+          </div>
+
+          <div class="suggest" id="aSimBox">
+            <div class="suggest__icon">🧪</div>
+            <div>
+              <div class="suggest__title">Simulation</div>
+              <div class="suggest__text" id="aSim">—</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+            <div class="card__title">👥 Note équipe</div>
+            <textarea id="aNote" class="textarea" placeholder="Ajouter une note (équipe)…"></textarea>
+            <button class="btn" id="btnSaveNote">Enregistrer la note</button>
+
+            <div class="divider"></div>
+
+            <div class="card__title">🧠 Correction IA (apprentissage)</div>
+            <div class="flow">
+              <button class="chipbtn ai-correct" data-correct="poterie">Poterie</button>
+              <button class="chipbtn ai-correct" data-correct="os">Os</button>
+              <button class="chipbtn ai-correct" data-correct="metal">Métal</button>
+              <button class="chipbtn ai-correct" data-correct="pierre">Pierre</button>
+            </div>
+
+            <div class="muted" id="premiumHint"></div>
+
+          </div>
+
+          <div class="suggest" id="aSuggest">
+            <div class="suggest__icon">🧾</div>
+            <div>
+              <div class="suggest__title">Suggestion</div>
+              <div class="suggest__text">Sélectionne un objet depuis la carte ou l’historique.</div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- HISTORY -->
+      <section class="screen" data-screen="history" aria-labelledby="t-history">
+        <div class="screen__head">
+          <h1 id="t-history">Historique</h1>
+          <button class="ghost" data-nav="payment">Paiement →</button>
+        </div>
+
+        <article class="card">
+          <div class="card__title">Découvertes</div>
+          <div class="list" id="historyList"></div>
+          <div class="muted">Clique sur une ligne pour voir l’analyse.</div>
+        </article>
+      </section>
+
+      <!-- PAYMENT -->
+      <section class="screen" data-screen="payment" aria-labelledby="t-payment">
+        <div class="screen__head">
+          <h1 id="t-payment">Paiement</h1>
+          <button class="ghost" data-nav="profile">Profil →</button>
+        </div>
+
+        <article class="card">
+          <div class="card__title">Offres</div>
+
+          <div class="plans">
+            <button class="plan active" data-plan="sub">
+              <div class="plan__name">Abonnement mensuel</div>
+              <div class="plan__price">9,99€</div>
+              <div class="muted">Analyses illimitées + historique complet</div>
+            </button>
+
+            <button class="plan" data-plan="one">
+              <div class="plan__name">Achat d’analyse</div>
+              <div class="plan__price">1,49€</div>
+              <div class="muted">1 rapport détaillé</div>
+            </button>
+
+            <button class="plan" data-plan="rent">
+              <div class="plan__name">Location robot</div>
+              <div class="plan__price">49€ / jour</div>
+              <div class="muted">Robot + assistance</div>
+            </button>
+          </div>
+
+          <div class="payrow">
+            <div class="muted" id="paySummary">Sélection : Abonnement mensuel</div>
+            <button class="btn btn--primary" id="btnPay">Payer</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- PROFILE -->
+      <section class="screen" data-screen="profile" aria-labelledby="t-profile">
+        <div class="screen__head">
+          <h1 id="t-profile">Profil</h1>
+          <button class="ghost" data-nav="dashboard">Accueil →</button>
+        </div>
+
+        <article class="card">
+          <div class="card__title">Utilisateur</div>
+
+          <div class="profile">
+            <div class="avatar" aria-hidden="true">👤</div>
+            <div class="profile__fields">
+              <label class="fieldlabel" for="pName">Nom</label>
+              <input id="pName" placeholder="Nom" />
+              <label class="fieldlabel" for="pEmail">Email</label>
+              <input id="pEmail" placeholder="Email" />
+              <button class="btn" id="btnSaveProfile">Enregistrer</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="card__title">Projets</div>
+          <div class="pills">
+            <span class="pill">URITHI</span>
+            <span class="pill">Zone B</span>
+            <span class="pill">Capteurs</span>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Bottom navigation -->
+    <nav class="bottomnav" aria-label="Navigation principale">
+      <button class="tab active" data-nav="dashboard" aria-label="Accueil">
+        <span class="tab__icon">🏠</span><span class="tab__text">Accueil</span>
+      </button>
+      <button class="tab" data-nav="control" aria-label="Contrôle">
+        <span class="tab__icon">🕹️</span><span class="tab__text">Contrôle</span>
+      </button>
+      <button class="tab" data-nav="analysis" aria-label="Analyse">
+        <span class="tab__icon">📊</span><span class="tab__text">Analyse</span>
+      </button>
+      <button class="tab" data-nav="profile" aria-label="Profil">
+        <span class="tab__icon">👤</span><span class="tab__text">Profil</span>
+      </button>
+    </nav>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

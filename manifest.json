@@ -1,0 +1,13 @@
+{
+  "name": "URITHI — Archéo Robot",
+  "short_name": "URITHI",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0B0908",
+  "theme_color": "#D89A6A",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
